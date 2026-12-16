@@ -1,0 +1,879 @@
+ALTER TABLE
+INSERT 0 30000
+INSERT 0 10000
+INSERT 0 300000
+VACUUM
+VACUUM
+UPDATE 1
+ANALYZE
+BEFORE
+Q1
+                   QUERY PLAN                    
+-------------------------------------------------
+ Seq Scan on route (actual rows=3336.00 loops=1)
+   Filter: (company_id = 1)
+   Rows Removed by Filter: 26676
+   Buffers: shared hit=251
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 0.068 ms
+ Execution Time: 0.939 ms
+(8 rows)
+
+Q2
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Unique (actual rows=30.00 loops=1)
+   Buffers: shared hit=1869
+   ->  Gather Merge (actual rows=30.00 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1869
+         ->  Sort (actual rows=15.00 loops=2)
+               Sort Key: r.route_number
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1869
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Nested Loop (actual rows=15.00 loops=2)
+                     Buffers: shared hit=1861
+                     ->  Hash Join (actual rows=15.00 loops=2)
+                           Hash Cond: (s.stop_id = b.stop_id)
+                           Buffers: shared hit=1770
+                           ->  Parallel Seq Scan on route_stop s (actual rows=150017.50 loops=2)
+                                 Buffers: shared hit=1622
+                           ->  Hash (actual rows=1.00 loops=2)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=148
+                                 ->  Seq Scan on bus_stop b (actual rows=1.00 loops=2)
+                                       Filter: (stop_name = 'Дворцовая площадь'::text)
+                                       Rows Removed by Filter: 10019
+                                       Buffers: shared hit=148
+                     ->  Index Scan using route_pkey on route r (actual rows=1.00 loops=30)
+                           Index Cond: (route_id = s.route_id)
+                           Index Searches: 30
+                           Buffers: shared hit=91
+ Planning:
+   Buffers: shared hit=79 read=2
+ Planning Time: 0.306 ms
+ Execution Time: 9.723 ms
+(33 rows)
+
+Q3
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ HashAggregate (actual rows=840016.00 loops=1)
+   Group Key: a.route_id, b.route_id
+   Batches: 33  Memory Usage: 8217kB  Disk Usage: 118792kB
+   Buffers: shared hit=3244, temp read=13133 written=27514
+   ->  Hash Join (actual rows=4350022.00 loops=1)
+         Hash Cond: (a.stop_id = b.stop_id)
+         Join Filter: (a.route_id < b.route_id)
+         Rows Removed by Join Filter: 4650057
+         Buffers: shared hit=3244, temp read=1030 written=1030
+         ->  Seq Scan on route_stop a (actual rows=300035.00 loops=1)
+               Buffers: shared hit=1622
+         ->  Hash (actual rows=300035.00 loops=1)
+               Buckets: 262144  Batches: 2  Memory Usage: 7891kB
+               Buffers: shared hit=1622, temp written=514
+               ->  Seq Scan on route_stop b (actual rows=300035.00 loops=1)
+                     Buffers: shared hit=1622
+ Planning Time: 0.039 ms
+ Execution Time: 1321.521 ms
+(18 rows)
+
+Q4
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ HashAggregate (actual rows=9.00 loops=1)
+   Group Key: c.company_id
+   Batches: 1  Memory Usage: 32kB
+   Buffers: shared hit=252
+   ->  Hash Right Join (actual rows=30012.00 loops=1)
+         Hash Cond: (r.company_id = c.company_id)
+         Buffers: shared hit=252
+         ->  Seq Scan on route r (actual rows=30012.00 loops=1)
+               Buffers: shared hit=251
+         ->  Hash (actual rows=9.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on transport_company c (actual rows=9.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=26 read=1
+ Planning Time: 0.406 ms
+ Execution Time: 4.561 ms
+(18 rows)
+
+Q5
+                             QUERY PLAN                             
+--------------------------------------------------------------------
+ Limit (actual rows=2.00 loops=1)
+   Buffers: shared hit=254
+   ->  Sort (actual rows=3.00 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=254
+         ->  HashAggregate (actual rows=9.00 loops=1)
+               Group Key: company_id
+               Batches: 1  Memory Usage: 32kB
+               Buffers: shared hit=251
+               ->  Seq Scan on route (actual rows=30012.00 loops=1)
+                     Buffers: shared hit=251
+ Planning:
+   Buffers: shared hit=13
+ Planning Time: 0.027 ms
+ Execution Time: 2.423 ms
+(16 rows)
+
+Q6
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ HashAggregate (actual rows=6.00 loops=1)
+   Group Key: route.company_id
+   Filter: (avg(route.duration_min) < (InitPlan 1).col1)
+   Batches: 1  Memory Usage: 32kB
+   Rows Removed by Filter: 3
+   Buffers: shared hit=502
+   InitPlan 1
+     ->  Aggregate (actual rows=1.00 loops=1)
+           Buffers: shared hit=251
+           ->  HashAggregate (actual rows=9.00 loops=1)
+                 Group Key: route_1.company_id
+                 Batches: 1  Memory Usage: 32kB
+                 Buffers: shared hit=251
+                 ->  Seq Scan on route route_1 (actual rows=30012.00 loops=1)
+                       Buffers: shared hit=251
+   ->  Seq Scan on route (actual rows=30012.00 loops=1)
+         Buffers: shared hit=251
+ Planning:
+   Buffers: shared hit=23 read=2
+ Planning Time: 0.393 ms
+ Execution Time: 5.958 ms
+(21 rows)
+
+Q7
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Hash Right Anti Join (actual rows=0.00 loops=1)
+   Hash Cond: (route.company_id = c.company_id)
+   Buffers: shared hit=1862
+   ->  Gather (actual rows=30.00 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1861
+         ->  Nested Loop (actual rows=15.00 loops=2)
+               Buffers: shared hit=1861
+               ->  Hash Join (actual rows=15.00 loops=2)
+                     Hash Cond: (route_stop.stop_id = bus_stop.stop_id)
+                     Buffers: shared hit=1770
+                     ->  Parallel Seq Scan on route_stop (actual rows=150017.50 loops=2)
+                           Buffers: shared hit=1622
+                     ->  Hash (actual rows=1.00 loops=2)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=148
+                           ->  Seq Scan on bus_stop (actual rows=1.00 loops=2)
+                                 Filter: (stop_name = 'Дворцовая площадь'::text)
+                                 Rows Removed by Filter: 10019
+                                 Buffers: shared hit=148
+               ->  Index Scan using route_pkey on route (actual rows=1.00 loops=30)
+                     Index Cond: (route_id = route_stop.route_id)
+                     Index Searches: 30
+                     Buffers: shared hit=91
+   ->  Hash (actual rows=9.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=1
+         ->  Seq Scan on transport_company c (actual rows=9.00 loops=1)
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.117 ms
+ Execution Time: 8.989 ms
+(34 rows)
+
+Q8
+                                 QUERY PLAN                                  
+-----------------------------------------------------------------------------
+ Seq Scan on transport_company c (actual rows=1.00 loops=1)
+   Filter: (NOT EXISTS(SubPlan 1))
+   Rows Removed by Filter: 8
+   Buffers: shared hit=16858
+   SubPlan 1
+     ->  HashAggregate (actual rows=0.89 loops=9)
+           Group Key: r.route_id
+           Filter: (count(route_stop.stop_id) < 10)
+           Batches: 1  Memory Usage: 345kB
+           Rows Removed by Filter: 934
+           Buffers: shared hit=16857
+           ->  Hash Right Join (actual rows=33337.22 loops=9)
+                 Hash Cond: (route_stop.route_id = r.route_id)
+                 Buffers: shared hit=16857
+                 ->  Seq Scan on route_stop (actual rows=300035.00 loops=9)
+                       Buffers: shared hit=14598
+                 ->  Hash (actual rows=3334.67 loops=9)
+                       Buckets: 4096  Batches: 1  Memory Usage: 150kB
+                       Buffers: shared hit=2259
+                       ->  Seq Scan on route r (actual rows=3334.67 loops=9)
+                             Filter: (company_id = c.company_id)
+                             Rows Removed by Filter: 26677
+                             Buffers: shared hit=2259
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.079 ms
+ Execution Time: 194.744 ms
+(27 rows)
+
+Q9
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Nested Loop (actual rows=1.00 loops=1)
+   Buffers: shared hit=4876
+   ->  GroupAggregate (actual rows=1.00 loops=1)
+         Group Key: route_stop.route_id
+         Filter: (count(DISTINCT route_stop.stop_id) = (InitPlan 1).col1)
+         Rows Removed by Filter: 3
+         Buffers: shared hit=4873
+         InitPlan 1
+           ->  Aggregate (actual rows=1.00 loops=1)
+                 Buffers: shared hit=1622
+                 ->  Sort (actual rows=3.00 loops=1)
+                       Sort Key: route_stop_2.stop_id
+                       Sort Method: quicksort  Memory: 25kB
+                       Buffers: shared hit=1622
+                       ->  Gather (actual rows=3.00 loops=1)
+                             Workers Planned: 1
+                             Workers Launched: 1
+                             Buffers: shared hit=1622
+                             ->  Parallel Seq Scan on route_stop route_stop_2 (actual rows=1.50 loops=2)
+                                   Filter: (route_id = 1)
+                                   Rows Removed by Filter: 150016
+                                   Buffers: shared hit=1622
+         ->  Gather Merge (actual rows=7.00 loops=1)
+               Workers Planned: 1
+               Workers Launched: 1
+               Buffers: shared hit=3251
+               ->  Sort (actual rows=3.50 loops=2)
+                     Sort Key: route_stop.route_id, route_stop.stop_id
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=3251
+                     Worker 0:  Sort Method: quicksort  Memory: 25kB
+                     ->  Parallel Hash Semi Join (actual rows=3.50 loops=2)
+                           Hash Cond: (route_stop.stop_id = route_stop_1.stop_id)
+                           Buffers: shared hit=3244
+                           ->  Parallel Seq Scan on route_stop (actual rows=150017.50 loops=2)
+                                 Buffers: shared hit=1622
+                           ->  Parallel Hash (actual rows=1.50 loops=2)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 40kB
+                                 Buffers: shared hit=1622
+                                 ->  Parallel Seq Scan on route_stop route_stop_1 (actual rows=1.50 loops=2)
+                                       Filter: (route_id = 1)
+                                       Rows Removed by Filter: 150016
+                                       Buffers: shared hit=1622
+   ->  Index Scan using route_pkey on route r (actual rows=1.00 loops=1)
+         Index Cond: (route_id = route_stop.route_id)
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning Time: 0.120 ms
+ Execution Time: 16.287 ms
+(49 rows)
+
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+VACUUM
+VACUUM
+AFTER
+Q1
+                              QUERY PLAN                              
+----------------------------------------------------------------------
+ Index Only Scan using carrier on route (actual rows=3336.00 loops=1)
+   Index Cond: (company_id = 1)
+   Heap Fetches: 0
+   Index Searches: 1
+   Buffers: shared hit=1 read=18
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 0.035 ms
+ Execution Time: 0.231 ms
+(9 rows)
+
+Q2
+                                         QUERY PLAN                                          
+---------------------------------------------------------------------------------------------
+ HashAggregate (actual rows=30.00 loops=1)
+   Group Key: r.route_number
+   Batches: 1  Memory Usage: 32kB
+   Buffers: shared hit=95 read=2
+   ->  Nested Loop (actual rows=30.00 loops=1)
+         Buffers: shared hit=95 read=2
+         ->  Nested Loop (actual rows=30.00 loops=1)
+               Buffers: shared hit=5 read=2
+               ->  Index Scan using names on bus_stop b (actual rows=1.00 loops=1)
+                     Index Cond: (stop_name = 'Дворцовая площадь'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=1 read=2
+               ->  Index Only Scan using by_stop on route_stop s (actual rows=30.00 loops=1)
+                     Index Cond: (stop_id = b.stop_id)
+                     Heap Fetches: 0
+                     Index Searches: 1
+                     Buffers: shared hit=4
+         ->  Index Scan using route_pkey on route r (actual rows=1.00 loops=30)
+               Index Cond: (route_id = s.route_id)
+               Index Searches: 30
+               Buffers: shared hit=90
+ Planning:
+   Buffers: shared hit=61 read=11
+ Planning Time: 0.233 ms
+ Execution Time: 0.073 ms
+(25 rows)
+
+Q3
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Unique (actual rows=840016.00 loops=1)
+   Buffers: shared hit=909927 read=1637
+   ->  Incremental Sort (actual rows=4350022.00 loops=1)
+         Sort Key: a.route_id, b.route_id
+         Presorted Key: a.route_id
+         Full-sort Groups: 27334  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Pre-sorted Groups: 23085  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+         Buffers: shared hit=909927 read=1637
+         ->  Nested Loop (actual rows=4350022.00 loops=1)
+               Buffers: shared hit=909927 read=1637
+               ->  Index Only Scan using by_route on route_stop a (actual rows=300035.00 loops=1)
+                     Heap Fetches: 0
+                     Index Searches: 1
+                     Buffers: shared hit=5 read=818
+               ->  Memoize (actual rows=14.50 loops=300035)
+                     Cache Key: a.route_id, a.stop_id
+                     Cache Mode: binary
+                     Hits: 0  Misses: 300035  Evictions: 247211  Overflows: 0  Memory Usage: 8193kB
+                     Buffers: shared hit=909922 read=819
+                     ->  Index Only Scan using by_stop on route_stop b (actual rows=14.50 loops=300035)
+                           Index Cond: ((stop_id = a.stop_id) AND (route_id > a.route_id))
+                           Heap Fetches: 0
+                           Index Searches: 300035
+                           Buffers: shared hit=909922 read=819
+ Planning:
+   Buffers: shared hit=22
+ Planning Time: 0.094 ms
+ Execution Time: 1418.893 ms
+(28 rows)
+
+Q4
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ HashAggregate (actual rows=9.00 loops=1)
+   Group Key: c.company_id
+   Batches: 1  Memory Usage: 32kB
+   Buffers: shared hit=252
+   ->  Hash Right Join (actual rows=30012.00 loops=1)
+         Hash Cond: (r.company_id = c.company_id)
+         Buffers: shared hit=252
+         ->  Seq Scan on route r (actual rows=30012.00 loops=1)
+               Buffers: shared hit=251
+         ->  Hash (actual rows=9.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on transport_company c (actual rows=9.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.084 ms
+ Execution Time: 4.415 ms
+(18 rows)
+
+Q5
+                             QUERY PLAN                             
+--------------------------------------------------------------------
+ Limit (actual rows=2.00 loops=1)
+   Buffers: shared hit=251
+   ->  Sort (actual rows=3.00 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=251
+         ->  HashAggregate (actual rows=9.00 loops=1)
+               Group Key: company_id
+               Batches: 1  Memory Usage: 32kB
+               Buffers: shared hit=251
+               ->  Seq Scan on route (actual rows=30012.00 loops=1)
+                     Buffers: shared hit=251
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.044 ms
+ Execution Time: 2.394 ms
+(16 rows)
+
+Q6
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ HashAggregate (actual rows=6.00 loops=1)
+   Group Key: route.company_id
+   Filter: (avg(route.duration_min) < (InitPlan 1).col1)
+   Batches: 1  Memory Usage: 32kB
+   Rows Removed by Filter: 3
+   Buffers: shared hit=502
+   InitPlan 1
+     ->  Aggregate (actual rows=1.00 loops=1)
+           Buffers: shared hit=251
+           ->  HashAggregate (actual rows=9.00 loops=1)
+                 Group Key: route_1.company_id
+                 Batches: 1  Memory Usage: 32kB
+                 Buffers: shared hit=251
+                 ->  Seq Scan on route route_1 (actual rows=30012.00 loops=1)
+                       Buffers: shared hit=251
+   ->  Seq Scan on route (actual rows=30012.00 loops=1)
+         Buffers: shared hit=251
+ Planning:
+   Buffers: shared hit=7 read=1
+ Planning Time: 2.546 ms
+ Execution Time: 5.358 ms
+(21 rows)
+
+Q7
+                                        QUERY PLAN                                         
+-------------------------------------------------------------------------------------------
+ Hash Right Anti Join (actual rows=0.00 loops=1)
+   Hash Cond: (route.company_id = c.company_id)
+   Buffers: shared hit=98
+   ->  Nested Loop (actual rows=30.00 loops=1)
+         Buffers: shared hit=97
+         ->  Nested Loop (actual rows=30.00 loops=1)
+               Buffers: shared hit=7
+               ->  Index Scan using names on bus_stop (actual rows=1.00 loops=1)
+                     Index Cond: (stop_name = 'Дворцовая площадь'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=3
+               ->  Index Only Scan using by_stop on route_stop (actual rows=30.00 loops=1)
+                     Index Cond: (stop_id = bus_stop.stop_id)
+                     Heap Fetches: 0
+                     Index Searches: 1
+                     Buffers: shared hit=4
+         ->  Index Scan using route_pkey on route (actual rows=1.00 loops=30)
+               Index Cond: (route_id = route_stop.route_id)
+               Index Searches: 30
+               Buffers: shared hit=90
+   ->  Hash (actual rows=9.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=1
+         ->  Seq Scan on transport_company c (actual rows=9.00 loops=1)
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=32
+ Planning Time: 0.204 ms
+ Execution Time: 0.226 ms
+(29 rows)
+
+Q8
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Seq Scan on transport_company c (actual rows=1.00 loops=1)
+   Filter: (NOT EXISTS(SubPlan 1))
+   Rows Removed by Filter: 8
+   Buffers: shared hit=10516 read=1
+   SubPlan 1
+     ->  GroupAggregate (actual rows=0.89 loops=9)
+           Group Key: r.route_id
+           Filter: (count(route_stop.stop_id) < 10)
+           Rows Removed by Filter: 370
+           Buffers: shared hit=10515 read=1
+           ->  Nested Loop Left Join (actual rows=3706.78 loops=9)
+                 Buffers: shared hit=10515 read=1
+                 ->  Index Scan using route_pkey on route r (actual rows=372.11 loops=9)
+                       Filter: (company_id = c.company_id)
+                       Rows Removed by Filter: 2974
+                       Index Searches: 9
+                       Buffers: shared hit=358
+                 ->  Index Only Scan using by_route on route_stop (actual rows=9.96 loops=3349)
+                       Index Cond: (route_id = r.route_id)
+                       Heap Fetches: 0
+                       Index Searches: 3349
+                       Buffers: shared hit=10157 read=1
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.088 ms
+ Execution Time: 7.697 ms
+(26 rows)
+
+Q9
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Nested Loop (actual rows=1.00 loops=1)
+   Buffers: shared hit=21
+   ->  GroupAggregate (actual rows=1.00 loops=1)
+         Group Key: route_stop.route_id
+         Filter: (count(DISTINCT route_stop.stop_id) = (InitPlan 1).col1)
+         Rows Removed by Filter: 3
+         Buffers: shared hit=18
+         InitPlan 1
+           ->  Aggregate (actual rows=1.00 loops=1)
+                 Buffers: shared hit=4
+                 ->  Index Only Scan using by_route on route_stop route_stop_2 (actual rows=3.00 loops=1)
+                       Index Cond: (route_id = 1)
+                       Heap Fetches: 0
+                       Index Searches: 1
+                       Buffers: shared hit=4
+         ->  Sort (actual rows=7.00 loops=1)
+               Sort Key: route_stop.route_id, route_stop.stop_id
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=14
+               ->  Nested Loop (actual rows=7.00 loops=1)
+                     Buffers: shared hit=14
+                     ->  HashAggregate (actual rows=3.00 loops=1)
+                           Group Key: route_stop_1.stop_id
+                           Batches: 1  Memory Usage: 32kB
+                           Buffers: shared hit=4
+                           ->  Index Only Scan using by_route on route_stop route_stop_1 (actual rows=3.00 loops=1)
+                                 Index Cond: (route_id = 1)
+                                 Heap Fetches: 0
+                                 Index Searches: 1
+                                 Buffers: shared hit=4
+                     ->  Index Only Scan using by_stop on route_stop (actual rows=2.33 loops=3)
+                           Index Cond: (stop_id = route_stop_1.stop_id)
+                           Heap Fetches: 0
+                           Index Searches: 3
+                           Buffers: shared hit=10
+   ->  Index Scan using route_pkey on route r (actual rows=1.00 loops=1)
+         Index Cond: (route_id = route_stop.route_id)
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.122 ms
+ Execution Time: 0.030 ms
+(43 rows)
+
+LOAD
+SET
+SET
+HINTS
+Q1
+psql:scripts/queries.sql:3: NOTICE:  pg_hint_plan:
+used hint:
+SeqScan(route)
+not used hint:
+duplication hint:
+error hint:
+
+                   QUERY PLAN                    
+-------------------------------------------------
+ Seq Scan on route (actual rows=3336.00 loops=1)
+   Filter: (company_id = 1)
+   Rows Removed by Filter: 26676
+   Buffers: shared hit=251
+ Planning Time: 0.598 ms
+ Execution Time: 2.672 ms
+(6 rows)
+
+Q2
+psql:scripts/queries.sql:7: NOTICE:  pg_hint_plan:
+used hint:
+HashJoin(b s)
+not used hint:
+duplication hint:
+error hint:
+
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Unique (actual rows=30.00 loops=1)
+   Buffers: shared hit=1728
+   ->  Gather Merge (actual rows=30.00 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=1728
+         ->  Sort (actual rows=15.00 loops=2)
+               Sort Key: r.route_number
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=1728
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Nested Loop (actual rows=15.00 loops=2)
+                     Buffers: shared hit=1720
+                     ->  Hash Join (actual rows=15.00 loops=2)
+                           Hash Cond: (s.stop_id = b.stop_id)
+                           Buffers: shared hit=1629
+                           ->  Parallel Seq Scan on route_stop s (actual rows=150017.50 loops=2)
+                                 Buffers: shared hit=1622
+                           ->  Hash (actual rows=1.00 loops=2)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 Buffers: shared hit=7
+                                 ->  Index Scan using names on bus_stop b (actual rows=1.00 loops=2)
+                                       Index Cond: (stop_name = 'Дворцовая площадь'::text)
+                                       Index Searches: 2
+                                       Buffers: shared hit=7
+                     ->  Index Scan using route_pkey on route r (actual rows=1.00 loops=30)
+                           Index Cond: (route_id = s.route_id)
+                           Index Searches: 30
+                           Buffers: shared hit=91
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 1.044 ms
+ Execution Time: 22.162 ms
+(33 rows)
+
+Q3
+psql:scripts/queries.sql:11: NOTICE:  pg_hint_plan:
+used hint:
+SeqScan(a)
+SeqScan(b)
+HashJoin(a b)
+not used hint:
+duplication hint:
+error hint:
+
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ HashAggregate (actual rows=840016.00 loops=1)
+   Group Key: a.route_id, b.route_id
+   Batches: 33  Memory Usage: 8217kB  Disk Usage: 118792kB
+   Buffers: shared hit=3244, temp read=13280 written=27661
+   ->  Hash Join (actual rows=4350022.00 loops=1)
+         Hash Cond: (a.stop_id = b.stop_id)
+         Join Filter: (a.route_id < b.route_id)
+         Rows Removed by Join Filter: 4650057
+         Buffers: shared hit=3244, temp read=1177 written=1177
+         ->  Seq Scan on route_stop a (actual rows=300035.00 loops=1)
+               Buffers: shared hit=1622
+         ->  Hash (actual rows=300035.00 loops=1)
+               Buckets: 262144  Batches: 2  Memory Usage: 7891kB
+               Buffers: shared hit=1622, temp written=514
+               ->  Seq Scan on route_stop b (actual rows=300035.00 loops=1)
+                     Buffers: shared hit=1622
+ Planning Time: 0.166 ms
+ Execution Time: 1266.468 ms
+(18 rows)
+
+Q4
+psql:scripts/queries.sql:15: NOTICE:  available indexes for IndexOnlyScan(r): carrier
+psql:scripts/queries.sql:15: NOTICE:  pg_hint_plan:
+used hint:
+IndexOnlyScan(r carrier)
+NestLoop(c r)
+not used hint:
+duplication hint:
+error hint:
+
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual rows=9.00 loops=1)
+   Group Key: c.company_id
+   Buffers: shared hit=37 read=131
+   ->  Nested Loop Left Join (actual rows=30012.00 loops=1)
+         Buffers: shared hit=37 read=131
+         ->  Index Scan using transport_company_pkey on transport_company c (actual rows=9.00 loops=1)
+               Index Searches: 1
+               Buffers: shared hit=2
+         ->  Index Only Scan using carrier on route r (actual rows=3334.67 loops=9)
+               Index Cond: (company_id = c.company_id)
+               Heap Fetches: 0
+               Index Searches: 9
+               Buffers: shared hit=35 read=131
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.179 ms
+ Execution Time: 2.959 ms
+(17 rows)
+
+Q5
+psql:scripts/queries.sql:18: NOTICE:  available indexes for IndexOnlyScan(route): carrier
+psql:scripts/queries.sql:18: NOTICE:  pg_hint_plan:
+used hint:
+IndexOnlyScan(route carrier)
+not used hint:
+duplication hint:
+error hint:
+
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Limit (actual rows=2.00 loops=1)
+   Buffers: shared hit=150
+   ->  Sort (actual rows=3.00 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=150
+         ->  GroupAggregate (actual rows=9.00 loops=1)
+               Group Key: company_id
+               Buffers: shared hit=150
+               ->  Index Only Scan using carrier on route (actual rows=30012.00 loops=1)
+                     Heap Fetches: 0
+                     Index Searches: 1
+                     Buffers: shared hit=150
+ Planning Time: 0.054 ms
+ Execution Time: 2.069 ms
+(15 rows)
+
+Q6
+psql:scripts/queries.sql:22: NOTICE:  available indexes for IndexOnlyScan(route): carrier
+psql:scripts/queries.sql:22: NOTICE:  available indexes for IndexOnlyScan(route): carrier
+psql:scripts/queries.sql:22: NOTICE:  pg_hint_plan:
+used hint:
+IndexOnlyScan(route carrier)
+not used hint:
+duplication hint:
+error hint:
+
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ GroupAggregate (actual rows=6.00 loops=1)
+   Group Key: route.company_id
+   Filter: (avg(route.duration_min) < (InitPlan 1).col1)
+   Rows Removed by Filter: 3
+   Buffers: shared hit=300
+   InitPlan 1
+     ->  Aggregate (actual rows=1.00 loops=1)
+           Buffers: shared hit=150
+           ->  GroupAggregate (actual rows=9.00 loops=1)
+                 Group Key: route_1.company_id
+                 Buffers: shared hit=150
+                 ->  Index Only Scan using carrier on route route_1 (actual rows=30012.00 loops=1)
+                       Heap Fetches: 0
+                       Index Searches: 1
+                       Buffers: shared hit=150
+   ->  Index Only Scan using carrier on route (actual rows=30012.00 loops=1)
+         Heap Fetches: 0
+         Index Searches: 1
+         Buffers: shared hit=150
+ Planning Time: 0.081 ms
+ Execution Time: 4.366 ms
+(21 rows)
+
+Q7
+psql:scripts/queries.sql:27: NOTICE:  pg_hint_plan:
+used hint:
+Set(enable_hashjoin off)
+not used hint:
+duplication hint:
+error hint:
+
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Merge Anti Join (actual rows=0.00 loops=1)
+   Merge Cond: (c.company_id = route.company_id)
+   Buffers: shared hit=98
+   ->  Sort (actual rows=9.00 loops=1)
+         Sort Key: c.company_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=1
+         ->  Seq Scan on transport_company c (actual rows=9.00 loops=1)
+               Buffers: shared hit=1
+   ->  Sort (actual rows=28.00 loops=1)
+         Sort Key: route.company_id
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=97
+         ->  Nested Loop (actual rows=30.00 loops=1)
+               Buffers: shared hit=97
+               ->  Nested Loop (actual rows=30.00 loops=1)
+                     Buffers: shared hit=7
+                     ->  Index Scan using names on bus_stop (actual rows=1.00 loops=1)
+                           Index Cond: (stop_name = 'Дворцовая площадь'::text)
+                           Index Searches: 1
+                           Buffers: shared hit=3
+                     ->  Index Only Scan using by_stop on route_stop (actual rows=30.00 loops=1)
+                           Index Cond: (stop_id = bus_stop.stop_id)
+                           Heap Fetches: 0
+                           Index Searches: 1
+                           Buffers: shared hit=4
+               ->  Index Scan using route_pkey on route (actual rows=1.00 loops=30)
+                     Index Cond: (route_id = route_stop.route_id)
+                     Index Searches: 30
+                     Buffers: shared hit=90
+ Planning:
+   Buffers: shared hit=32
+ Planning Time: 0.244 ms
+ Execution Time: 0.089 ms
+(34 rows)
+
+Q8
+psql:scripts/queries.sql:32: NOTICE:  pg_hint_plan:
+used hint:
+Set(enable_seqscan off)
+not used hint:
+duplication hint:
+error hint:
+
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Index Only Scan using transport_company_pkey on transport_company c (actual rows=1.00 loops=1)
+   Filter: (NOT EXISTS(SubPlan 1))
+   Rows Removed by Filter: 8
+   Heap Fetches: 9
+   Index Searches: 1
+   Buffers: shared hit=10518
+   SubPlan 1
+     ->  GroupAggregate (actual rows=0.89 loops=9)
+           Group Key: r.route_id
+           Filter: (count(route_stop.stop_id) < 10)
+           Rows Removed by Filter: 370
+           Buffers: shared hit=10516
+           ->  Nested Loop Left Join (actual rows=3706.78 loops=9)
+                 Buffers: shared hit=10516
+                 ->  Index Scan using route_pkey on route r (actual rows=372.11 loops=9)
+                       Filter: (company_id = c.company_id)
+                       Rows Removed by Filter: 2974
+                       Index Searches: 9
+                       Buffers: shared hit=358
+                 ->  Index Only Scan using by_route on route_stop (actual rows=9.96 loops=3349)
+                       Index Cond: (route_id = r.route_id)
+                       Heap Fetches: 0
+                       Index Searches: 3349
+                       Buffers: shared hit=10158
+ Planning:
+   Buffers: shared hit=14
+ Planning Time: 0.093 ms
+ Execution Time: 8.012 ms
+(28 rows)
+
+Q9
+psql:scripts/queries.sql:40: NOTICE:  pg_hint_plan:
+used hint:
+Set(enable_hashjoin off)
+not used hint:
+duplication hint:
+error hint:
+
+                                                     QUERY PLAN                                                     
+--------------------------------------------------------------------------------------------------------------------
+ Nested Loop (actual rows=1.00 loops=1)
+   Buffers: shared hit=21
+   ->  GroupAggregate (actual rows=1.00 loops=1)
+         Group Key: route_stop.route_id
+         Filter: (count(DISTINCT route_stop.stop_id) = (InitPlan 1).col1)
+         Rows Removed by Filter: 3
+         Buffers: shared hit=18
+         InitPlan 1
+           ->  Aggregate (actual rows=1.00 loops=1)
+                 Buffers: shared hit=4
+                 ->  Index Only Scan using by_route on route_stop route_stop_2 (actual rows=3.00 loops=1)
+                       Index Cond: (route_id = 1)
+                       Heap Fetches: 0
+                       Index Searches: 1
+                       Buffers: shared hit=4
+         ->  Sort (actual rows=7.00 loops=1)
+               Sort Key: route_stop.route_id, route_stop.stop_id
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=14
+               ->  Nested Loop (actual rows=7.00 loops=1)
+                     Buffers: shared hit=14
+                     ->  HashAggregate (actual rows=3.00 loops=1)
+                           Group Key: route_stop_1.stop_id
+                           Batches: 1  Memory Usage: 32kB
+                           Buffers: shared hit=4
+                           ->  Index Only Scan using by_route on route_stop route_stop_1 (actual rows=3.00 loops=1)
+                                 Index Cond: (route_id = 1)
+                                 Heap Fetches: 0
+                                 Index Searches: 1
+                                 Buffers: shared hit=4
+                     ->  Index Only Scan using by_stop on route_stop (actual rows=2.33 loops=3)
+                           Index Cond: (stop_id = route_stop_1.stop_id)
+                           Heap Fetches: 0
+                           Index Searches: 3
+                           Buffers: shared hit=10
+   ->  Index Scan using route_pkey on route r (actual rows=1.00 loops=1)
+         Index Cond: (route_id = route_stop.route_id)
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.150 ms
+ Execution Time: 0.040 ms
+(43 rows)
+

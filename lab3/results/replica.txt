@@ -1,0 +1,66 @@
+COPY
+office
+ id | model | rate 
+----+-------+------
+  1 | Polo  | 2400
+(1 row)
+
+desk
+ id | model | rate 
+----+-------+------
+  1 | Polo  | 2400
+(1 row)
+
+INSERT INTO car VALUES(2,'Rio',3000)
+INSERT 0 1
+INSERT
+office
+ id | model | rate 
+----+-------+------
+  1 | Polo  | 2400
+  2 | Rio   | 3000
+(2 rows)
+
+desk
+ id | model | rate 
+----+-------+------
+  1 | Polo  | 2400
+  2 | Rio   | 3000
+(2 rows)
+
+ALTER TABLE car ADD branch text
+ALTER TABLE
+ALTER TABLE car ADD branch text
+ALTER TABLE
+UPDATE car SET rate=3200,branch='Центр' WHERE id=2
+UPDATE 1
+UPDATE
+office
+ id | model | rate | branch 
+----+-------+------+--------
+  1 | Polo  | 2400 | 
+  2 | Rio   | 3200 | Центр
+(2 rows)
+
+desk
+ id | model | rate | branch 
+----+-------+------+--------
+  1 | Polo  | 2400 | 
+  2 | Rio   | 3200 | Центр
+(2 rows)
+
+DELETE FROM car WHERE id=2
+DELETE 1
+DELETE
+office
+ id | model | rate | branch 
+----+-------+------+--------
+  1 | Polo  | 2400 | 
+(1 row)
+
+desk
+ id | model | rate | branch 
+----+-------+------+--------
+  1 | Polo  | 2400 | 
+(1 row)
+

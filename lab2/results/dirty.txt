@@ -1,0 +1,6 @@
+A read_uncommitted = 1
+A before rollback: 101X
+A after rollback: 101
+A read_uncommitted = 0
+A before rollback: database table is locked: route
+A after rollback: 101

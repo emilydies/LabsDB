@@ -1,0 +1,140 @@
+SELECT * FROM fleet ORDER BY id;
+ id | site  | model | rate | base 
+----+-------+-------+------+------
+  1 | north | Polo  | 2400 | 2400
+  2 | north | Rio   | 3000 | 3000
+  3 | south | Focus | 3300 | 3300
+(3 rows)
+
+TABLE north.car;
+ id | model | rate 
+----+-------+------
+  1 | Polo  | 2400
+  2 | Rio   | 3000
+(2 rows)
+
+TABLE south.car;
+ id | model | rate 
+----+-------+------
+  3 | Focus | 3300
+(1 row)
+
+TABLE conflicts;
+ id | base | central | local_rate | winner 
+----+------+---------+------------+--------
+(0 rows)
+
+UPDATE car SET rate=2800 WHERE id=1
+UPDATE 1
+UPDATE car SET rate=3600 WHERE id=3
+UPDATE 1
+UPDATE fleet SET rate=2600 WHERE id=1; UPDATE fleet SET rate=3100 WHERE id=2
+UPDATE 1
+UPDATE 1
+SELECT * FROM fleet ORDER BY id;
+ id | site  | model | rate | base 
+----+-------+-------+------+------
+  1 | north | Polo  | 2600 | 2400
+  2 | north | Rio   | 3100 | 3000
+  3 | south | Focus | 3300 | 3300
+(3 rows)
+
+TABLE north.car;
+ id | model | rate 
+----+-------+------
+  2 | Rio   | 3000
+  1 | Polo  | 2800
+(2 rows)
+
+TABLE south.car;
+ id | model | rate 
+----+-------+------
+  3 | Focus | 3600
+(1 row)
+
+TABLE conflicts;
+ id | base | central | local_rate | winner 
+----+------+---------+------------+--------
+(0 rows)
+
+MERGE 1
+BEGIN
+ id | base | central | local_rate 
+----+------+---------+------------
+  2 | 3000 |    3100 |       3000
+  1 | 2400 |    2600 |       2800
+  3 | 3300 |    3300 |       3600
+(3 rows)
+
+INSERT 0 1
+UPDATE 1
+UPDATE 2
+UPDATE 0
+UPDATE 3
+COMMIT
+ id | site  | model | rate | base 
+----+-------+-------+------+------
+  1 | north | Polo  | 2600 | 2600
+  2 | north | Rio   | 3100 | 3100
+  3 | south | Focus | 3600 | 3600
+(3 rows)
+
+ id | model | rate 
+----+-------+------
+  2 | Rio   | 3100
+  1 | Polo  | 2600
+(2 rows)
+
+ id | model | rate 
+----+-------+------
+  3 | Focus | 3600
+(1 row)
+
+ id | base | central | local_rate | winner 
+----+------+---------+------------+--------
+  1 | 2400 |    2600 |       2800 | office
+(1 row)
+
+ site | id | model | rate | base | model | rate 
+------+----+-------+------+------+-------+------
+(0 rows)
+
+MERGE 2
+BEGIN
+ id | base | central | local_rate 
+----+------+---------+------------
+(0 rows)
+
+INSERT 0 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+UPDATE 0
+COMMIT
+ id | site  | model | rate | base 
+----+-------+-------+------+------
+  1 | north | Polo  | 2600 | 2600
+  2 | north | Rio   | 3100 | 3100
+  3 | south | Focus | 3600 | 3600
+(3 rows)
+
+ id | model | rate 
+----+-------+------
+  2 | Rio   | 3100
+  1 | Polo  | 2600
+(2 rows)
+
+ id | model | rate 
+----+-------+------
+  3 | Focus | 3600
+(1 row)
+
+ id | base | central | local_rate | winner 
+----+------+---------+------------+--------
+  1 | 2400 |    2600 |       2800 | office
+(1 row)
+
+ site | id | model | rate | base | model | rate 
+------+----+-------+------+------+-------+------
+(0 rows)
+

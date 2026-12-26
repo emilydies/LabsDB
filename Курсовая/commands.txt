@@ -1,0 +1,4 @@
+cd ~/Documents/GitHub/LabsDB/Курсовая
+bash run.sh test
+bash run.sh measure
+bash run.sh

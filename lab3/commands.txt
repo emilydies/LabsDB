@@ -1,0 +1,30 @@
+cd ~/Documents/GitHub/LabsDB/lab3
+LIVE=1 bash run.sh
+
+\c office
+\dRp+
+TABLE car;
+
+\c desk
+\dRs
+TABLE car;
+
+\c office
+INSERT INTO car(id,model,rate) VALUES(2,'Rio',3000);
+
+\c desk
+TABLE car;
+
+\c office
+UPDATE car SET rate=3200,branch='Центр' WHERE id=2;
+
+\c desk
+TABLE car;
+
+\c office
+DELETE FROM car WHERE id=2;
+
+\c desk
+TABLE car;
+
+\q

@@ -16,8 +16,8 @@ Q1
    Buffers: shared hit=251
  Planning:
    Buffers: shared hit=22
- Planning Time: 0.068 ms
- Execution Time: 0.939 ms
+ Planning Time: 0.080 ms
+ Execution Time: 0.966 ms
 (8 rows)
 
 Q2
@@ -54,8 +54,8 @@ Q2
                            Buffers: shared hit=91
  Planning:
    Buffers: shared hit=79 read=2
- Planning Time: 0.306 ms
- Execution Time: 9.723 ms
+ Planning Time: 0.217 ms
+ Execution Time: 9.189 ms
 (33 rows)
 
 Q3
@@ -77,8 +77,8 @@ Q3
                Buffers: shared hit=1622, temp written=514
                ->  Seq Scan on route_stop b (actual rows=300035.00 loops=1)
                      Buffers: shared hit=1622
- Planning Time: 0.039 ms
- Execution Time: 1321.521 ms
+ Planning Time: 0.051 ms
+ Execution Time: 1238.613 ms
 (18 rows)
 
 Q4
@@ -100,8 +100,8 @@ Q4
                      Buffers: shared hit=1
  Planning:
    Buffers: shared hit=26 read=1
- Planning Time: 0.406 ms
- Execution Time: 4.561 ms
+ Planning Time: 0.141 ms
+ Execution Time: 4.369 ms
 (18 rows)
 
 Q5
@@ -122,7 +122,7 @@ Q5
  Planning:
    Buffers: shared hit=13
  Planning Time: 0.027 ms
- Execution Time: 2.423 ms
+ Execution Time: 2.362 ms
 (16 rows)
 
 Q6
@@ -147,8 +147,8 @@ Q6
          Buffers: shared hit=251
  Planning:
    Buffers: shared hit=23 read=2
- Planning Time: 0.393 ms
- Execution Time: 5.958 ms
+ Planning Time: 0.059 ms
+ Execution Time: 5.268 ms
 (21 rows)
 
 Q7
@@ -186,8 +186,8 @@ Q7
                Buffers: shared hit=1
  Planning:
    Buffers: shared hit=16
- Planning Time: 0.117 ms
- Execution Time: 8.989 ms
+ Planning Time: 0.110 ms
+ Execution Time: 8.489 ms
 (34 rows)
 
 Q8
@@ -218,8 +218,8 @@ Q8
                              Buffers: shared hit=2259
  Planning:
    Buffers: shared hit=10
- Planning Time: 0.079 ms
- Execution Time: 194.744 ms
+ Planning Time: 0.102 ms
+ Execution Time: 187.623 ms
 (27 rows)
 
 Q9
@@ -272,8 +272,8 @@ Q9
          Index Cond: (route_id = route_stop.route_id)
          Index Searches: 1
          Buffers: shared hit=3
- Planning Time: 0.120 ms
- Execution Time: 16.287 ms
+ Planning Time: 0.105 ms
+ Execution Time: 16.331 ms
 (49 rows)
 
 CREATE INDEX
@@ -293,8 +293,8 @@ Q1
    Buffers: shared hit=1 read=18
  Planning:
    Buffers: shared hit=11
- Planning Time: 0.035 ms
- Execution Time: 0.231 ms
+ Planning Time: 0.042 ms
+ Execution Time: 0.220 ms
 (9 rows)
 
 Q2
@@ -323,8 +323,8 @@ Q2
                Buffers: shared hit=90
  Planning:
    Buffers: shared hit=61 read=11
- Planning Time: 0.233 ms
- Execution Time: 0.073 ms
+ Planning Time: 0.247 ms
+ Execution Time: 0.076 ms
 (25 rows)
 
 Q3
@@ -356,8 +356,8 @@ Q3
                            Buffers: shared hit=909922 read=819
  Planning:
    Buffers: shared hit=22
- Planning Time: 0.094 ms
- Execution Time: 1418.893 ms
+ Planning Time: 0.099 ms
+ Execution Time: 1339.273 ms
 (28 rows)
 
 Q4
@@ -379,8 +379,8 @@ Q4
                      Buffers: shared hit=1
  Planning:
    Buffers: shared hit=4
- Planning Time: 0.084 ms
- Execution Time: 4.415 ms
+ Planning Time: 0.086 ms
+ Execution Time: 4.518 ms
 (18 rows)
 
 Q5
@@ -400,8 +400,8 @@ Q5
                      Buffers: shared hit=251
  Planning:
    Buffers: shared hit=3
- Planning Time: 0.044 ms
- Execution Time: 2.394 ms
+ Planning Time: 0.033 ms
+ Execution Time: 2.408 ms
 (16 rows)
 
 Q6
@@ -426,8 +426,8 @@ Q6
          Buffers: shared hit=251
  Planning:
    Buffers: shared hit=7 read=1
- Planning Time: 2.546 ms
- Execution Time: 5.358 ms
+ Planning Time: 0.060 ms
+ Execution Time: 5.369 ms
 (21 rows)
 
 Q7
@@ -460,8 +460,8 @@ Q7
                Buffers: shared hit=1
  Planning:
    Buffers: shared hit=32
- Planning Time: 0.204 ms
- Execution Time: 0.226 ms
+ Planning Time: 0.202 ms
+ Execution Time: 0.068 ms
 (29 rows)
 
 Q8
@@ -491,8 +491,8 @@ Q8
                        Buffers: shared hit=10157 read=1
  Planning:
    Buffers: shared hit=14
- Planning Time: 0.088 ms
- Execution Time: 7.697 ms
+ Planning Time: 0.090 ms
+ Execution Time: 7.890 ms
 (26 rows)
 
 Q9
@@ -539,8 +539,8 @@ Q9
          Buffers: shared hit=3
  Planning:
    Buffers: shared hit=16
- Planning Time: 0.122 ms
- Execution Time: 0.030 ms
+ Planning Time: 0.124 ms
+ Execution Time: 0.037 ms
 (43 rows)
 
 LOAD
@@ -561,8 +561,8 @@ error hint:
    Filter: (company_id = 1)
    Rows Removed by Filter: 26676
    Buffers: shared hit=251
- Planning Time: 0.598 ms
- Execution Time: 2.672 ms
+ Planning Time: 0.969 ms
+ Execution Time: 3.756 ms
 (6 rows)
 
 Q2
@@ -606,8 +606,8 @@ error hint:
                            Buffers: shared hit=91
  Planning:
    Buffers: shared hit=28
- Planning Time: 1.044 ms
- Execution Time: 22.162 ms
+ Planning Time: 1.163 ms
+ Execution Time: 20.853 ms
 (33 rows)
 
 Q3
@@ -638,8 +638,8 @@ error hint:
                Buffers: shared hit=1622, temp written=514
                ->  Seq Scan on route_stop b (actual rows=300035.00 loops=1)
                      Buffers: shared hit=1622
- Planning Time: 0.166 ms
- Execution Time: 1266.468 ms
+ Planning Time: 0.137 ms
+ Execution Time: 1259.695 ms
 (18 rows)
 
 Q4
@@ -669,8 +669,8 @@ error hint:
                Buffers: shared hit=35 read=131
  Planning:
    Buffers: shared hit=3
- Planning Time: 0.179 ms
- Execution Time: 2.959 ms
+ Planning Time: 0.174 ms
+ Execution Time: 2.957 ms
 (17 rows)
 
 Q5
@@ -697,8 +697,8 @@ error hint:
                      Heap Fetches: 0
                      Index Searches: 1
                      Buffers: shared hit=150
- Planning Time: 0.054 ms
- Execution Time: 2.069 ms
+ Planning Time: 0.047 ms
+ Execution Time: 2.039 ms
 (15 rows)
 
 Q6
@@ -732,8 +732,8 @@ error hint:
          Heap Fetches: 0
          Index Searches: 1
          Buffers: shared hit=150
- Planning Time: 0.081 ms
- Execution Time: 4.366 ms
+ Planning Time: 0.079 ms
+ Execution Time: 4.112 ms
 (21 rows)
 
 Q7
@@ -778,8 +778,8 @@ error hint:
                      Buffers: shared hit=90
  Planning:
    Buffers: shared hit=32
- Planning Time: 0.244 ms
- Execution Time: 0.089 ms
+ Planning Time: 0.220 ms
+ Execution Time: 0.094 ms
 (34 rows)
 
 Q8
@@ -818,8 +818,8 @@ error hint:
                        Buffers: shared hit=10158
  Planning:
    Buffers: shared hit=14
- Planning Time: 0.093 ms
- Execution Time: 8.012 ms
+ Planning Time: 0.089 ms
+ Execution Time: 7.579 ms
 (28 rows)
 
 Q9
@@ -873,7 +873,7 @@ error hint:
          Buffers: shared hit=3
  Planning:
    Buffers: shared hit=16
- Planning Time: 0.150 ms
- Execution Time: 0.040 ms
+ Planning Time: 0.145 ms
+ Execution Time: 0.054 ms
 (43 rows)
 

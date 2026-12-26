@@ -91,23 +91,23 @@ A> SELECT route_id FROM route WHERE route_id=2 FOR UPDATE
 B> SELECT route_id FROM route WHERE route_id=1 FOR UPDATE
 Monitor> SELECT application_name,pid,wait_event,pg_blocking_pids(pid)
 FROM pg_stat_activity WHERE application_name IN ('A','B') ORDER BY 1
-A|8676|transactionid|{8682}
-B|8682|transactionid|{8676}
+A|72817|transactionid|{72819}
+B|72819|transactionid|{72817}
 Monitor> SELECT application_name,pid,locktype,relation::regclass,transactionid,mode,granted
 FROM pg_locks JOIN pg_stat_activity USING(pid)
 WHERE application_name IN ('A','B') AND (relation='route'::regclass
 OR locktype='transactionid') ORDER BY 1,3,7
-A|8676|relation|route||RowShareLock|t
-A|8676|transactionid||767|ShareLock|f
-A|8676|transactionid||766|ExclusiveLock|t
-A|8676|tuple|route||AccessExclusiveLock|t
-B|8682|relation|route||RowShareLock|t
-B|8682|transactionid||766|ShareLock|f
-B|8682|transactionid||767|ExclusiveLock|t
-B|8682|tuple|route||AccessExclusiveLock|t
+A|72817|relation|route||RowShareLock|t
+A|72817|transactionid||767|ShareLock|f
+A|72817|transactionid||766|ExclusiveLock|t
+A|72817|tuple|route||AccessExclusiveLock|t
+B|72819|relation|route||RowShareLock|t
+B|72819|transactionid||766|ShareLock|f
+B|72819|transactionid||767|ExclusiveLock|t
+B|72819|tuple|route||AccessExclusiveLock|t
 ERROR:  40P01: deadlock detected
-DETAIL:  Process 8676 waits for ShareLock on transaction 767; blocked by process 8682.
-Process 8682 waits for ShareLock on transaction 766; blocked by process 8676.
+DETAIL:  Process 72817 waits for ShareLock on transaction 767; blocked by process 72819.
+Process 72819 waits for ShareLock on transaction 766; blocked by process 72817.
 HINT:  See server log for query details.
 CONTEXT:  while locking tuple (0,2) in relation "route"
 LOCATION:  DeadLockReport, deadlock.c:1138

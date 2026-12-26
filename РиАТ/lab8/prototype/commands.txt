@@ -1,0 +1,4 @@
+cd ~/Documents/GitHub/LabsDB/РиАТ/lab8/prototype
+bash run.sh test
+bash run.sh measure
+bash run.sh

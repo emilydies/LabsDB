@@ -1,0 +1,18 @@
+cd ~/Documents/GitHub/LabsDB/lab2
+LIVE=1 bash run.sh
+
+SELECT route_number FROM route WHERE company_id=1 ORDER BY route_id;
+
+\! cat results/dirty.txt
+\! sed -n '/^--- READ COMMITTED/,/^--- REPEATABLE READ/p' results/locks.txt
+\! sed -n '/^--- REPEATABLE READ/,/^--- SERIALIZABLE/p' results/locks.txt
+\! sed -n '/^Monitor> SELECT application_name/,$p' results/locks.txt
+
+BEGIN;
+UPDATE route SET route_number='101X' WHERE route_id=1;
+SELECT route_number FROM route WHERE route_id=1;
+
+ROLLBACK;
+SELECT route_number FROM route WHERE route_id=1;
+
+\q

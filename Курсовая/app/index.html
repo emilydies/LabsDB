@@ -1,0 +1,143 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Пробег · Прокат</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6f0;color:#302b24;font:15px/1.5 Arial,sans-serif;display:grid;grid-template-columns:215px minmax(0,1fr)}
+header{background:#fffcf6;border-right:1px solid #e6dfd3;padding:36px 18px;min-height:100vh}
+header b,nav button{display:flex;align-items:center;gap:12px}
+header b{font-size:27px;letter-spacing:-1px;margin-left:12px}
+header b:before{content:"";width:33px;height:26px;background:repeating-linear-gradient(90deg,#c74420 0 8px,transparent 8px 12px);transform:skew(-22deg)}
+small{display:block;color:#867660;font-size:11px;letter-spacing:1.6px;margin:6px 12px 40px}
+button,input,select{font:inherit;border:1px solid #dcd5c9;border-radius:10px;padding:11px 14px;max-width:100%;color:inherit;background:white}
+button{cursor:pointer;background:#b93d19;color:white;border:0;font-weight:600}
+button:hover{background:#932e10}
+nav button{background:transparent;color:#665d52;width:100%;margin-bottom:6px;padding:14px}
+nav button:hover,td button+button:hover{background:#f4ede3}
+nav .on{background:#ffe5d4;color:#a3300e}
+nav svg{width:21px;height:21px}
+:focus-visible{outline:3px solid #e18143;outline-offset:3px}
+main{width:93%;max-width:1140px;margin:42px auto;min-width:0}
+h1{font-size:clamp(26px,3vw,36px);letter-spacing:-1.3px;margin:0 0 4px;line-height:1.2}
+p,label{color:#706656}p{margin-top:8px}
+section,form,article{background:#fffefa;border:1px solid #e7e1d7;border-radius:18px;overflow:auto}
+section,form{margin:24px 0;padding:20px}
+form{display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+label{flex:1 1 155px;font-size:14px}
+label:has(select){flex-basis:200px}
+input,select{display:block;width:100%;margin-top:6px;color:#302b24;font-size:15px;height:45px}
+form button{padding-inline:30px;height:45px;background:#38322c}
+[hidden]{display:none!important}
+.fleet{background:none;border:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,274px),1fr));gap:18px}
+.fleet h2{grid-column:1/-1;font-size:19px;margin:6px 0 -4px}
+.fleet h2 span{float:right;color:#746654;font-size:14px;font-weight:400}
+article{overflow:hidden;padding-bottom:18px}
+article svg{display:block;width:100%}
+h3{margin:16px 18px 4px;font-size:21px;letter-spacing:-.6px}
+article p{margin:0 18px 14px;font-size:14px}
+article div{margin:0 18px 14px;border-top:1px dashed #ded4c5;padding-top:13px;display:flex;align-items:center;justify-content:space-between}
+article button{width:calc(100% - 36px);margin:0 18px}
+b{font-size:22px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:14px 8px;border-bottom:1px solid #eee8df}
+th{font-size:13px;color:#746654}
+tr:last-child td{border:0}td button{margin:2px;padding:8px 10px}
+td button+button{background:#f9e5d7;color:#86321b}
+em{background:#ffe5af;color:#673c0e;padding:6px 10px;border-radius:20px;font-style:normal}
+em[data-state="Выдан"]{background:#ffd8bf;color:#7b3016}
+em[data-state="Закрыт"]{background:#e8e9c9;color:#474919}
+em[data-state="Отмена"]{background:#eee3de;color:#60483c}
+output:not(:empty){display:block;color:#942915;background:#ffe5d4;padding:12px 16px;margin-bottom:16px;border-radius:10px}
+output.ok{color:#465323;background:#e6eed5}
+@media(max-width:900px){
+ body{display:block}header{min-height:0;padding:10px 3%;border-bottom:1px solid #ded4c5}
+ header b{font-size:21px}small{display:none}nav{display:flex;margin-top:8px}
+ nav button{flex-direction:column;gap:3px;font-size:12px;padding:7px 0;margin:0}
+ main{margin:24px auto}form,section{padding:14px}form{gap:10px}form button{flex:auto}
+}
+</style>
+<header><b>Пробег</b><small>ПУНКТ ПРОКАТА</small><nav aria-label="Разделы"></nav></header>
+<main><output role="status"></output><div id="view"></div></main>
+<script>
+const $=s=>document.querySelector(s), tabs=['Подбор','Клиенты','Заказы','Отчёт','Журнал']
+let tab=0,start='2026-07-01',end='2026-07-04',client=1,seq=0
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const money=n=>n.toLocaleString('ru-RU')+' ₽'
+const icons=[
+ 'M3 11l2-6h14l2 6v8h-3v-2H6v2H3z M3 11h18 M6 14h2m8 0h2',
+ 'M15 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M3 21a8 7 0 0 1 16 0 M18 5q6 4 0 7m1 3q3 1 3 5',
+ 'M5 5h14v16H5z M9 3h6v4H9z M9 12h6m-6 4h4',
+ 'M3 3v18h18 M8 16v-4m5 4V6m5 10V9',
+ 'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v6l4 2'
+]
+function illustration(id){
+ const [sky,hill,paint]=[['#fae2c6','#edb381','#ce522e'],['#e3eadc','#aebda3','#4c7671'],['#f5e8c9','#ddbd84','#dc942a']][(id-1)%3]
+ return `<svg viewBox="0 0 320 154" aria-hidden="true">
+ <rect width="320" height="154" fill="${sky}"/><circle cx="${id===2?245:76}" cy="51" r="32" fill="#fff9dd"/>
+ <path fill="${hill}" d="M0 85L62 59 125 82 226 42 320 70V154H0Z"/>
+ <path fill="#fff" opacity=".42" d="M0 77Q55 75 153 94T320 72V154H0Z"/>
+ <ellipse cx="160" cy="127" rx="131" ry="6" fill="#49352c" opacity=".2"/>
+ <g transform="translate(11 22) scale(.94)" stroke-linejoin="round">
+ <path fill="${paint}" d="M21 91L22 73Q23 68 29 67 ${id===3?'L39 66 53 51Q60 37 68 38':'L52 62Q77 39 88 38'} Q124 34 162 38Q178 39 214 63L258 69Q281 72 282 94L274 99H26Z"/>
+ <path fill="#303438" d="M58 62${id===3?'L68 43':'L89 43'}H118V61ZM126 43H160Q175 45 202 61H126Z"/>
+ <path fill="#fff" opacity=".23" d="M68 61L102 43H114L81 61ZM134 61L161 44 173 48 148 61Z"/>
+ <path fill="#422b22" opacity=".26" d="M21 89H281V98H21Z"/>
+ <path stroke="#342e28" stroke-width="3" stroke-linecap="round" d="M129 69h11m-54 0h10"/>
+ <path fill="#fff8d3" d="M250 72L272 74 279 81H259Z"/><path fill="#962d1b" d="M23 72H44L38 79H22Z"/>
+ ${[65,233].map(x=>`<circle cx="${x}" cy="94" r="22" fill="#302e2b"/><circle cx="${x}" cy="94" r="13" fill="#f3ede1"/><circle cx="${x}" cy="94" r="6" fill="#89837c"/>`).join('')}
+ </g></svg>`
+}
+function grid(head,rows){
+ return '<section><table><tr>'+head.split('|').map(v=>'<th>'+v+'</th>').join('')+'</tr>'+
+ rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+
+ '</table>'+(!rows.length?'Нет записей':'')+'</section>'
+}
+async function post(path,obj,next){
+ const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)})
+ if(res.ok) await show(next)
+ $('output').classList.toggle('ok',res.ok)
+ $('output').textContent=await res.json()
+}
+function step(id,state){post('state',{id,state},2)}
+function actions(o){
+ let opts={'Бронь':[['Выдать','Выдан'],['Отменить','Отмена']],'Выдан':[['Принять','Закрыт']]}
+ return (opts[o.state]||[]).map(([label,s])=>`<button onclick="step(${o.id},'${s}')">${label}</button>`).join('')
+}
+async function show(i){
+ let request=++seq
+ $('output').className=''
+ $('output').textContent=''
+ let res=await fetch('/data?start='+start+'&end='+end), d=await res.json()
+ if(request!==seq)return
+ if(!res.ok){$('output').textContent=d;return}
+ tab=i
+ $('nav').innerHTML=tabs.map((t,n)=>`<button class="${i===n?'on':''}" onclick="show(${n})" aria-current="${i===n?'page':'false'}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[n]}"/></svg>${t}</button>`).join('')
+ const days=(Date.parse(end)-Date.parse(start))/86400000
+ let title=['Свободные автомобили','Клиенты','Заказы','Начисления за прокат','Журнал операций'][i]
+ let body='<h1>'+title+'</h1>'
+ if(i===0)body+=`<p>День возврата не оплачивается. Срок аренды от 1 до 30 суток.</p>
+ <form id="find"><label>Начало<input required type="date" name="a" value="${start}"></label>
+ <label>Возврат<input required type="date" name="b" value="${end}"></label>
+ <label>Клиент<select onchange="client=Number(this.value)">${d.clients.map(u=>`<option value="${u.id}" ${client===u.id?'selected':''}>${esc(u.name)} · №${u.id}</option>`).join('')}</select></label>
+ <button>Найти</button></form>
+ <section class="fleet"><h2>Доступно · ${d.cars.length}<span>Срок аренды · ${days} сут.</span></h2>
+ ${d.cars.map(c=>`<article>${illustration(c.id)}
+ <h3>${esc(c.model)}</h3><p>${esc(c.plate)} · ${money(c.rate)} за сутки</p>
+ <div>За ${days} сут. <b>${money(c.rate*days)}</b></div>
+ <button onclick="post('book',{car:${c.id},customer:client,start,end},2)">Забронировать</button>
+ </article>`).join('')||'Нет записей'}</section>`
+ if(i===1)body+='<form id="new"><label>Имя<input name="name" required minlength="2" maxlength="60"></label><label>Телефон · 11 цифр<input name="phone" required pattern="[0-9]{11}"></label><button>Добавить</button></form>'+grid('Код|Имя|Телефон',d.clients.map(u=>[u.id,esc(u.name),esc(u.phone)]))
+ if(i===2)body+=grid('№|Клиент|Модель|Период|Сумма|Статус|Действие',d.orders.map(o=>[o.id,esc(o.name),esc(o.model),o.start_on+' — '+o.end_on,money(o.amount),'<em data-state="'+o.state+'">'+o.state+'</em>',actions(o)]))
+ if(i===3)body+='<p>Закрытые заказы за всё время</p>'+grid('Модель|Прокаты|Начислено',d.summary.map(s=>[esc(s.model),s.trips,money(s.revenue)]))+'<b>Итого '+money(d.summary.reduce((a,b)=>a+b.revenue,0))+'</b>'
+ if(i===4)body+=grid('Заказ|Статус|Время сервера',d.events.map(e=>[e.rental_id,e.state,e.stamp]))
+ $('#view').innerHTML=body
+ if(i===0){
+ let f=$('#find')
+ f.oninput=e=>{if(e.target.type==='date')$('#view section').hidden=true}
+ f.onsubmit=e=>{e.preventDefault();let x=new FormData(f),a=x.get('a'),b=x.get('b'),n=(Date.parse(b)-Date.parse(a))/86400000
+ if(n<1||n>30){$('output').className='';$('output').textContent='Допустимо от 1 до 30 суток';return}
+ start=a;end=b;show(0)}
+ }
+ if(i===1)$('#new').onsubmit=e=>{e.preventDefault();post('customer',Object.fromEntries(new FormData(e.target)),1)}
+}
+show(0)
+</script></html>

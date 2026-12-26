@@ -1,0 +1,15 @@
+cd ~/Documents/GitHub/LabsDB/lab1
+LIVE=1 bash run.sh
+
+SELECT count(*) FROM route_stop;
+\d route
+\d route_stop
+
+EXPLAIN ANALYZE SELECT route_number FROM route WHERE company_id=1;
+
+LOAD :'module';
+EXPLAIN ANALYZE SELECT /*+ SeqScan(route) */ route_number FROM route WHERE company_id=1;
+
+\! grep -E '^(BEFORE|AFTER|HINTS|Q[1-9]$)|Execution Time:' results/plans.txt
+
+\q

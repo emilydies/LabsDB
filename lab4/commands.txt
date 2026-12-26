@@ -1,0 +1,19 @@
+cd ~/Documents/GitHub/LabsDB/lab4
+LIVE=1 bash run.sh
+
+\i scripts/state.sql
+
+UPDATE north.car SET rate=2900 WHERE id=1;
+UPDATE fleet SET rate=2700 WHERE id=1;
+
+\i scripts/state.sql
+TABLE changes;
+
+\i scripts/merge.sql
+\i scripts/state.sql
+
+\i scripts/merge.sql
+TABLE conflicts;
+\i scripts/check.sql
+
+\q
